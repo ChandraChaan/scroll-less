@@ -127,21 +127,27 @@ class FirebaseCloudBackend implements CloudBackend {
       });
 
   @override
-  Future<bool> setAnnouncements(bool on) => _guard('announcements', false, () async {
-        final messaging = FirebaseMessaging.instance;
-        if (!on) {
-          // Forget the registration altogether: nothing about this phone is left with Firebase.
-          await messaging.unsubscribeFromTopic(announcementsTopic).timeout(_timeout);
-          await messaging.unregister().timeout(_timeout);
-          await messaging.setAutoInitEnabled(false);
-          return false;
-        }
-        final permission = await messaging.requestPermission();
-        if (permission.authorizationStatus != AuthorizationStatus.authorized) return false;
-        await messaging.setAutoInitEnabled(true);
-        await messaging.subscribeToTopic(announcementsTopic).timeout(_timeout);
-        return true;
-      });
+  Future<bool> setAnnouncements(bool on) async {
+    final messaging = FirebaseMessaging.instance;
+    if (!on) {
+      // Forget the registration altogether: nothing about this phone is left with Firebase. Each
+      // step runs on its own, so one that fails does not leave the others undone.
+      await _guard('announcements: unsubscribe', null, () => messaging.unsubscribeFromTopic(announcementsTopic).timeout(_timeout));
+      // unregister(), which replaces deleteToken(), throws "API disabled" unless the manifest opts in
+      // to Firebase's installation-id messaging, which this app does not use.
+      // ignore: deprecated_member_use
+      await _guard('announcements: delete token', null, () => messaging.deleteToken().timeout(_timeout));
+      await _guard('announcements: auto-init off', null, () => messaging.setAutoInitEnabled(false));
+      return false;
+    }
+    return _guard('announcements', false, () async {
+      final permission = await messaging.requestPermission();
+      if (permission.authorizationStatus != AuthorizationStatus.authorized) return false;
+      await messaging.setAutoInitEnabled(true);
+      await messaging.subscribeToTopic(announcementsTopic).timeout(_timeout);
+      return true;
+    });
+  }
 
   @override
   void onAnnouncementOpened(void Function(String link) open) {
