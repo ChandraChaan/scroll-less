@@ -20,7 +20,7 @@ import 'src/ui/app_shell.dart';
 import 'src/ui/cloud_cards.dart' show openExternal;
 import 'src/ui/onboarding_screen.dart';
 
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.2.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.3.0');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
