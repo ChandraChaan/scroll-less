@@ -1,0 +1,9 @@
+{
+  "name": "scroll-less-admin-tools",
+  "private": true,
+  "type": "module",
+  "description": "Owner-only scripts for the ScrollLess console.",
+  "dependencies": {
+    "firebase-admin": "^13.10.0"
+  }
+}
