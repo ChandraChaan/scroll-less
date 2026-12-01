@@ -73,7 +73,7 @@ class _StatsQuestionCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'ScrollLess can tell its developer that this install exists, so he knows how many people use each version. '
+              'ScrollLess can tell its developer that this install exists, to show how many people use each version. '
               '$installStatsSummary You can change this in Settings at any time.',
               style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
             ),

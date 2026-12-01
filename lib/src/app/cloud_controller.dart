@@ -30,6 +30,9 @@ class CloudController extends ChangeNotifier with WidgetsBindingObserver {
   static const _kDismissed = 'cloud_notice_dismissed';
   static const _kAnnouncements = 'cloud_announcements';
 
+  /// Coming back to the app re-reads the remote settings at most this often (an app start always reads).
+  static const settingsMaxAge = Duration(hours: 1);
+
   final CloudBackend backend;
   final AppPreferences preferences;
   final AppInfo info;
@@ -47,6 +50,7 @@ class CloudController extends ChangeNotifier with WidgetsBindingObserver {
   String? _dismissedNotice;
   bool _started = false;
   bool _disposed = false;
+  DateTime? _settingsReadAt;
 
   UpdateStatus get update => settings.updateFor(info.build);
 
@@ -88,17 +92,21 @@ class CloudController extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(sync());
+    if (state == AppLifecycleState.resumed) unawaited(sync(onlyIfStale: true));
   }
 
-  /// Reads the remote settings and, when the user agreed, writes the install record.
-  Future<void> sync() async {
-    await Future.wait([_refreshSettings(), _reportInstall()]);
+  /// Reads the remote settings and, when the user agreed, writes the install record. With
+  /// [onlyIfStale], settings read less than [settingsMaxAge] ago are kept.
+  Future<void> sync({bool onlyIfStale = false}) async {
+    final last = _settingsReadAt;
+    final fresh = onlyIfStale && last != null && _clock().difference(last).abs() < settingsMaxAge;
+    await Future.wait([if (!fresh) _refreshSettings(), _reportInstall()]);
   }
 
   Future<void> _refreshSettings() async {
     final fresh = await backend.fetchSettings();
     if (fresh == null) return;
+    _settingsReadAt = _clock();
     settings = fresh;
     await preferences.setString(_kSettings, jsonEncode(fresh.toMap()));
     _changed();

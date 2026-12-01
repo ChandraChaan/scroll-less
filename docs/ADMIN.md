@@ -23,7 +23,7 @@ field, so a future change cannot start uploading usage without also changing the
 | Firestore `installs/{id}` | `firstSeen`, `lastSeen` (server times), `v` app version, `build`, `lang` phone language (`en`, `hi`…), `np` announcements on/off | **Only after the user tapped "Share"** on the one-time card on the Today tab (or turned the switch on in Settings). At most one write a day, plus one when a field changes. |
 | Firestore `feedback/{auto}` | `uid`, `at`, `kind` (idea / problem / praise), `text` ≤ 2000, `v`, `build`, `lang`, `done` | When the user sends feedback from Settings |
 | Firebase Cloud Messaging | A registration for the topic `announcements` (no token is stored in Firestore) | Only if the user turns on Settings → Announcements, which also asks for the notification permission |
-| Firestore `config/app` (read only) | Nothing is uploaded; the app reads `minBuild`, `latestBuild`, `notice` | On every app open and return to the foreground, with or without the above |
+| Firestore `config/app` (read only) | Nothing is uploaded; the app reads `minBuild`, `latestBuild`, `notice` | On every app start, and on return to the foreground when the last read is over an hour old, with or without the above |
 
 `{id}` / `uid` is a Firebase **anonymous** account created the first time one of the first two rows
 needs it: a random id, no name, no email. Settings → **Anonymous install statistics** off deletes the
@@ -160,7 +160,7 @@ push arriving, and a real install record. Check these three on a phone after the
 ## Limits
 
 - Spark plan: 50k Firestore reads and 20k writes a day. Each sharing install costs one read and one
-  write a day, plus one read of `config/app` per app open for every install. The Overview costs one
+  write a day, plus one read of `config/app` per app start (and at most one an hour while it stays in memory) for every install. The Overview costs one
   read per install record each time it is opened or refreshed.
 - No App Check. Anyone with the app's public Firebase config can create anonymous ids and write
   well-formed install records or feedback (the rules bound their shape and size, nothing else). If

@@ -156,13 +156,32 @@ void main() {
       expect(next.notice!.id, 'n2');
     });
 
-    test('settings are read again when the app comes back to the front', () async {
-      final backend = FakeCloudBackend(), prefs = InMemoryAppPreferences();
+    test('coming back to the app re-reads settings, but not more than once an hour', () async {
+      final backend = FakeCloudBackend(settings: RemoteSettings.none), prefs = InMemoryAppPreferences();
       final c = make(backend, prefs);
       await c.start();
       final before = backend.settingsReads;
-      c.didChangeAppLifecycleState(AppLifecycleState.paused);
+      Future<void> resume() async {
+        c.didChangeAppLifecycleState(AppLifecycleState.paused);
+        c.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      await resume();
+      now = now.add(const Duration(minutes: 59));
+      await resume();
       expect(backend.settingsReads, before);
+
+      now = now.add(const Duration(minutes: 2));
+      await resume();
+      expect(backend.settingsReads, before + 1);
+    });
+
+    test('a failed read is tried again on the next return to the app', () async {
+      final backend = FakeCloudBackend(available: false), prefs = InMemoryAppPreferences();
+      final c = make(backend, prefs);
+      await c.start();
+      final before = backend.settingsReads;
       c.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await Future<void>.delayed(Duration.zero);
       expect(backend.settingsReads, before + 1);
