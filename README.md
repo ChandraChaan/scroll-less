@@ -48,10 +48,10 @@ Open the file on your phone and allow installing from your browser or file manag
 
 ## Privacy
 
-- Everything is stored **only on your phone**, in a local database. No account, no sync, no analytics, no ads.
+- Your counts, times and history are stored **only on your phone**, in a local database, and are never uploaded. No account, no sync, no ads.
 - ScrollLess reads **only the Instagram and YouTube screens**. Other apps are never inspected.
 - It never stores what you watched: each detection keeps a short hash of the on-screen words, not the words.
-- The only thing that can leave your phone is an anonymous crash report if the app crashes.
+- What can leave your phone: an anonymous crash report if the app crashes. From the next release, and only if you choose: an anonymous "this install exists" record (app version and phone language), feedback you send from Settings, and a registration for announcements. Never anything about your scrolling.
 - Delete today's data or everything with one tap in Settings.
 
 ### Why it needs the Accessibility permission
@@ -116,6 +116,12 @@ Firebase *client* configuration (identifiers, not credentials) and are
 committed so the project builds from a clean clone. Crashlytics is wired via
 the `com.google.firebase.crashlytics` Gradle plugin (mapping files are
 uploaded on release builds) and `firebase_crashlytics` in Dart.
+
+The optional backend (anonymous install statistics, feedback, remote settings,
+announcements) and the owner console that reads it are described in
+[docs/ADMIN.md](docs/ADMIN.md), including what must be enabled on the project
+first. `firebase.json` also lists Firestore and Functions, so deploy the
+privacy page with `firebase deploy --only hosting`, not a bare `firebase deploy`.
 
 Distribute a build to testers:
 
