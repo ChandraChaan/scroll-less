@@ -91,7 +91,11 @@ To grant:
 
 ## Setting it up
 
-All of this is the owner's to do or approve; none of it has been done.
+All of this is the owner's to do or approve. **Done on 2 Dec 2026:** steps 1 to 5 (Anonymous and
+Google sign-in, Firestore in `asia-south1`, the upload and Play app-signing fingerprints,
+`google-services.json`, rules and indexes deployed). Still open: 6 (admin grant), 7 (push) and 8.
+`firebase.json` pins the Firestore location, because the CLI otherwise creates a missing database
+in the US (`nam5`).
 
 1. **Firebase console → Authentication → Sign-in method:** enable **Anonymous** and **Google**.
 2. **Firestore Database → Create database**, production mode. Suggested location `asia-south1`
