@@ -3,10 +3,10 @@
 Modelled on Devalay's admin screen (Google sign-in, access decided by Firebase, never by the app),
 cut down to what suits an app whose promise is that your scrolling stays on your phone.
 
-**State of this work:** the code is in the app, but the Firebase project (`scroll-less-chandra`) still
-has only Crashlytics, Hosting and App Distribution. Until the steps under [Setting it up](#setting-it-up)
-are done, every backend call fails quietly and the app behaves exactly as 1.2.0 did. Nothing here has
-been deployed, and no release contains it yet.
+**State of this work (2 Dec 2026):** the code ships in 1.3.0 (build 6). On the Firebase project
+(`scroll-less-chandra`) Authentication (Anonymous and Google) and Firestore are on and the rules are
+deployed. Not done: the admin grant, and the `sendPush` function (needs the Blaze plan), so the Send
+tab cannot send yet. See [Setting it up](#setting-it-up).
 
 ## The line that is never crossed
 
@@ -124,8 +124,8 @@ in the US (`nam5`).
    ```
 
    Without this step everything else works and the Send tab says the function is not deployed.
-8. Publish the new privacy policy, Data safety answers and listing text (drafts in
-   `docs/policy-drafts/`) and release a build.
+8. Publish the new privacy policy (`store/hosting/privacy.html`), Data safety answers and listing
+   text (`store/listing/`) and release a build.
 
 **Careful:** `firebase.json` now lists Firestore and Functions next to Hosting, so a bare
 `firebase deploy` deploys all three. To update only the privacy page use
@@ -138,10 +138,9 @@ crash reports leaves the phone and that there is no notification permission. Tho
 untrue the moment this code ships, so, in this order:
 
 1. Decide the open points in [Decisions for the owner](#decisions-for-the-owner).
-2. Replace `store/hosting/privacy.html` with `docs/policy-drafts/privacy.html` (set the effective
-   date) and `firebase deploy --only hosting`.
-3. Update Play Console → Data safety from `docs/policy-drafts/data_safety.md`, and the listing and the
-   permissions declaration from `docs/policy-drafts/listing_changes.md`.
+2. Check the effective date in `store/hosting/privacy.html` and `firebase deploy --only hosting`.
+3. Update Play Console → Data safety from `store/listing/data_safety.md`, and the listing and the
+   permissions declaration from `store/listing/listing.md` and `store/listing/permissions_declaration.md`.
 4. Deploy the rules (step 5 above).
 5. Bump the version and release.
 
@@ -158,8 +157,9 @@ firebase emulators:exec --only firestore --project demo-scroll-less "npm --prefi
 fields the app writes, the topics, the region or the notification channel drift apart.
 `.github/workflows/ci.yml` runs all three on every pull request.
 
-Not verified, because the project has no Auth or Firestore yet: Google sign-in on a real phone, a real
-push arriving, and a real install record. Check these three on a phone after the setup steps.
+Checked on the live project (2 Dec 2026, Pixel 7 emulator): "Share" created an anonymous account and
+an install record, and turning statistics off removed both. Not verified yet: Google sign-in on a real
+phone, feedback, and a real push arriving (the function is not deployed).
 
 ## Limits
 
@@ -179,7 +179,7 @@ push arriving, and a real install record. Check these three on a phone after the
 ## Decisions for the owner
 
 1. **Ship the backend at all?** It changes the app's pitch from "nothing but crash reports leaves the
-   phone" to "nothing about your scrolling leaves the phone". The drafts are written for the second.
+   phone" to "nothing about your scrolling leaves the phone". The policy and listing texts are written for the second.
 2. **Statistics: asked first (current) or on by default?** Now nothing is reported until the user taps
    "Share", which undercounts but matches the app's promise. On-by-default with the same off switch is
    a one-line change (`CloudController.shareStats`), and would need the policy wording changed.
@@ -190,4 +190,4 @@ push arriving, and a real install record. Check these three on a phone after the
 4. Enabling Authentication and Firestore, the Firestore location, deploying the rules, Blaze and the
    function, publishing the policy and Data safety changes, the version bump and the release.
 5. Whether to declare the hidden developer sign-in in Data safety (see the note in
-   `docs/policy-drafts/data_safety.md`).
+   `store/listing/data_safety.md`, which declares it).

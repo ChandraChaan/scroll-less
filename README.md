@@ -51,7 +51,7 @@ Open the file on your phone and allow installing from your browser or file manag
 - Your counts, times and history are stored **only on your phone**, in a local database, and are never uploaded. No account, no sync, no ads.
 - ScrollLess reads **only the Instagram and YouTube screens**. Other apps are never inspected.
 - It never stores what you watched: each detection keeps a short hash of the on-screen words, not the words.
-- What can leave your phone: an anonymous crash report if the app crashes. From the next release, and only if you choose: an anonymous "this install exists" record (app version and phone language), feedback you send from Settings, and a registration for announcements. Never anything about your scrolling.
+- What can leave your phone: an anonymous crash report if the app crashes, and, only if you choose: an anonymous "this install exists" record (app version and phone language), feedback you send from Settings, and a registration for announcements. Never anything about your scrolling.
 - Delete today's data or everything with one tap in Settings.
 
 ### Why it needs the Accessibility permission

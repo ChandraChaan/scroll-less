@@ -8,11 +8,11 @@ h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 8px}.meta{color
 a{color:#4f46e5}
 </style></head><body>
 <h1>ScrollLess – Privacy Policy</h1>
-<p class="meta">Effective 22 October 2026 · Applies to the Android app "ScrollLess" (package <code>dev.chandra.scroll_less</code>)</p>
-<span class="badge">No account · No analytics · No ads · Data stays on your phone</span>
+<p class="meta">Effective 2 December 2026 · Applies to the Android app "ScrollLess" (package <code>dev.chandra.scroll_less</code>)</p>
+<span class="badge">No account · No ads · Your counts and history stay on your phone</span>
 
 <h2>Summary</h2>
-<p>ScrollLess counts the Instagram Reels and YouTube Shorts you watch and measures how long you spend scrolling. All of that information is stored only on your device. The only data that ever leaves your phone is an anonymous crash report if the app crashes.</p>
+<p>ScrollLess counts the Instagram Reels and YouTube Shorts you watch and measures how long you spend scrolling. All of that information is stored only on your device and is never sent anywhere. What can leave your phone is limited to: an anonymous crash report if the app crashes; an anonymous record that the app is installed, only if you agree to share it; feedback, only when you choose to send it; and a registration for announcements, only if you turn them on.</p>
 
 <h2>Accessibility API</h2>
 <p>ScrollLess uses Android's Accessibility API as its core functionality. The accessibility service observes the Instagram and YouTube screens to detect when a new Reel or Short is displayed and to measure how long those screens are visible. For every other application the service only receives the package name of the window that came to the foreground, which it uses to stop its timers; the content of other apps is never read. The service does not perform actions on your behalf, does not capture screenshots and does not record what you type.</p>
@@ -27,24 +27,33 @@ a{color:#4f46e5}
 <p>Everything is kept in the app's private storage (a local SQLite database). It is not backed up to any server by ScrollLess. You can delete today's data or all data at any time from Settings inside the app, and uninstalling the app removes everything.</p>
 
 <h2>Data that leaves your device</h2>
-<p><strong>Crash reports only.</strong> ScrollLess uses Firebase Crashlytics (Google LLC) to collect crash reports so that bugs can be fixed. A crash report contains a stack trace, the app version, device model, operating-system version, free memory/disk at the time, and a Crashlytics installation identifier. It never contains screen content, your counts, or any account information. Crashlytics' handling of this data is described in <a href="https://firebase.google.com/support/privacy">Firebase's privacy documentation</a>. Crash reporting is disabled in debug builds.</p>
-<p>ScrollLess does not use analytics, advertising SDKs, or any account system, and does not sell or share data with third parties.</p>
+<p><strong>Never:</strong> your counts, your scrolling times, which apps you use or when, the per-video records, or anything read from the screen through the Accessibility API. None of the items below contains any of it.</p>
+<p><strong>Crash reports.</strong> ScrollLess uses Firebase Crashlytics (Google LLC) to collect crash reports so that bugs can be fixed. A crash report contains a stack trace, the app version, device model, operating-system version, free memory/disk at the time, and a Crashlytics installation identifier. Crash reporting is disabled in debug builds.</p>
+<p><strong>Anonymous install record (only if you agree).</strong> The app asks once, on the Today tab, whether it may tell its developer that this install exists. If you tap "Share", it stores one record in Google's Cloud Firestore under a random identifier created by Firebase Authentication (an "anonymous" sign-in: no name, no email, no Google account). The record contains the app version and build number, your phone's language (for example "en"), whether announcements are on, and the dates the app was first and last opened. It is updated at most about once a day. It is used only to count how many installs use each version. You can turn this off at any time in Settings → Anonymous install statistics; turning it off deletes the record, any feedback you sent, and the random identifier.</p>
+<p><strong>Feedback (only when you send it).</strong> If you use Settings → Send feedback, the text you typed is stored in Cloud Firestore with its type (idea, problem or praise), the app version and build, your phone's language and the same kind of random identifier. Please do not put personal details in feedback. It is read only by the developer. Turning off "Anonymous install statistics" deletes it, or ask for deletion using the contact below.</p>
+<p><strong>Announcements (only if you turn them on).</strong> If you turn on Settings → Announcements, Android asks for permission to show notifications and your phone registers with Firebase Cloud Messaging (Google LLC) so the developer can send an occasional notice, for example that an update is needed after Instagram or YouTube changed. The registration uses identifiers managed by Firebase (a Firebase installation ID and a messaging token); ScrollLess does not store them on its own servers. Turning announcements off removes the registration.</p>
+<p><strong>Settings read from the server.</strong> Each time the app opens it reads one small document from Cloud Firestore that says which app versions are still supported and whether the developer has posted a notice. This request uploads nothing about you beyond what any internet request reveals to the server (such as your IP address, which ScrollLess does not record).</p>
+<p>Google processes this data on the developer's behalf; see <a href="https://firebase.google.com/support/privacy">Firebase's privacy documentation</a>. ScrollLess has no user accounts, no advertising SDKs, and does not sell or share data with third parties.</p>
+<p><em>Developer sign-in.</em> The app contains a hidden sign-in used only by its developer to read the statistics and feedback above. It is not a feature for users. If someone else signs in there with a Google account, they see nothing, and that account (email address and Google account identifier) is removed from ScrollLess again when they sign out.</p>
 
 <h2>Permissions</h2>
 <ul>
 <li><strong>Accessibility service</strong> – required to count videos and track time (see above).</li>
-<li><strong>Internet</strong> – used only to send crash reports.</li>
+<li><strong>Internet</strong> – crash reports and the optional items listed under "Data that leaves your device".</li>
+<li><strong>Notifications</strong> – asked only if you turn on Announcements in Settings; ScrollLess sends no other notifications.</li>
 </ul>
-<p>The floating counter is drawn by the accessibility service itself, so ScrollLess does not request the "Display over other apps" permission. It does not request location, contacts, storage, camera, microphone, phone or notification permissions.</p>
+<p>The floating counter is drawn by the accessibility service itself, so ScrollLess does not request the "Display over other apps" permission. It does not request location, contacts, storage, camera, microphone or phone permissions.</p>
 
 <h2>Children</h2>
-<p>ScrollLess is not directed at children under 13 and knowingly collects no personal information from anyone.</p>
+<p>ScrollLess is not directed at children under 13 and does not ask for or store names, email addresses or any other account information from its users.</p>
 
 <h2>Your choices</h2>
 <ul>
 <li>Turn the accessibility service off at any time in Android Settings; counting stops immediately.</li>
 <li>Delete stored data from Settings → Your data inside the app.</li>
-<li>Uninstall the app to remove all local data.</li>
+<li>Turn "Anonymous install statistics" off in Settings to delete the install record, your feedback and the random identifier from the server.</li>
+<li>Turn "Announcements" off in Settings to stop notifications and remove the registration.</li>
+<li>Uninstall the app to remove all local data. An install record that was shared stays as an anonymous count unless you turn sharing off first or ask for deletion (it cannot be linked to you without the random identifier, which is lost on uninstall).</li>
 </ul>
 
 <h2>Changes</h2>

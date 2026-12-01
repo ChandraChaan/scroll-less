@@ -2,6 +2,11 @@
 
 Version **1.2.0 (versionCode 5)** · package `dev.chandra.scroll_less` · built 2026-10-22
 
+> **1.3.0 (versionCode 6), built 2026-12-02:** `store/release/scrollless-1.3.0-6-release.aab`. It adds
+> the optional backend, so the permissions are now the list in `store/listing/permissions_declaration.md`,
+> and the privacy policy, Data safety answers and listing wording changed with it (order of steps in
+> `docs/ADMIN.md`, "Before a release that contains this"). The rest of this file describes 1.2.0.
+
 ## 1. Artifacts (all under `store/`)
 
 | What | Path | Status |
