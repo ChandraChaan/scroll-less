@@ -1,5 +1,7 @@
 package dev.chandra.scroll_less
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -25,6 +27,7 @@ class MainActivity : FlutterActivity() {
         val db = StatsDatabase.get(this)
         db.writableDatabase // make sure the schema exists before Flutter opens the file
         TodayWidgetProvider.updateAll(this)
+        createAnnouncementsChannel()
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL).setMethodCallHandler { call, result ->
             try {
@@ -101,6 +104,16 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    /** The channel the owner's announcements arrive on (functions/lib.js). Creating it shows nothing. */
+    private fun createAnnouncementsChannel() {
+        val channel = NotificationChannel(
+            ANNOUNCEMENTS_CHANNEL,
+            getString(R.string.channel_announcements_name),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply { description = getString(R.string.channel_announcements_description) }
+        getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+    }
+
     private fun isAccessibilityEnabled(): Boolean {
         val expected = ComponentName(this, ScrollLessAccessibilityService::class.java)
         val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
@@ -121,5 +134,6 @@ class MainActivity : FlutterActivity() {
     companion object {
         const val METHOD_CHANNEL = "dev.chandra.scroll_less/native"
         const val EVENT_CHANNEL = "dev.chandra.scroll_less/stats"
+        const val ANNOUNCEMENTS_CHANNEL = "announcements"
     }
 }

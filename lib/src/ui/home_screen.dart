@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_controller.dart';
+import '../app/cloud_controller.dart';
 import '../data/models.dart';
+import 'cloud_cards.dart';
 import 'setup_screen.dart';
 import 'widgets.dart';
 
@@ -11,8 +13,11 @@ Future<void> openSetup(BuildContext context, AppController c) =>
 
 /// "Today" tab.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.controller});
+  const HomeScreen({super.key, required this.controller, this.cloud});
   final AppController controller;
+
+  /// The optional backend (statistics question, owner's notice, update card); null in a build without it.
+  final CloudController? cloud;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +55,7 @@ class HomeScreen extends StatelessWidget {
                   WidgetNudge(onAdd: () => openSetup(context, c)),
                   const SizedBox(height: 14),
                 ],
+                if (cloud != null) CloudCards(cloud: cloud!),
                 if (c.accessibilityEnabled == true && live.activeApp != null) ...[
                   LiveBanner(app: live.activeApp!, onSurface: live.onSurface),
                   const SizedBox(height: 14),

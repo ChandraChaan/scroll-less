@@ -1,0 +1,118 @@
+rules_version = '2';
+
+// ScrollLess owner console (docs/ADMIN.md). The app keeps what it counts on the phone; nothing
+// about which apps someone uses, or for how long, has a place in this database. What is here:
+//
+//   installs/{uid}   one anonymous record per install: first and last day seen, app version,
+//                    build number, device language, announcements on/off. Nothing else is accepted.
+//   feedback/{id}    notes a user chose to send from Settings.
+//   config/app       force-update and in-app notice settings: world-readable, written by the owner.
+//   campaigns/{id}   announcements the owner sent (written only by the sendPush Cloud Function).
+//   admins/{uid}     who the owner is. Written only in the Firebase console or with the Admin SDK.
+//
+// Only the owner's account (custom claim `admin`, or an `admins/{uid}` record that no client can
+// write) reads across installs. These rules are the access control; the hidden entry in the app
+// is only a convenience.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.get('admin', false) == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function shortString(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function installShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['firstSeen', 'lastSeen', 'v', 'build', 'lang', 'np'])
+        && d.keys().hasAll(['firstSeen', 'lastSeen'])
+        && d.lastSeen == request.time
+        && (!('v' in d) || shortString(d.v, 16))
+        && (!('build' in d) || (d.build is int && d.build >= 0 && d.build < 1000000))
+        && (!('lang' in d) || shortString(d.lang, 8))
+        && (!('np' in d) || d.np is bool);
+    }
+
+    match /installs/{uid} {
+      allow read, delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      // firstSeen is the server time of the first write and never changes afterwards.
+      allow create: if signedIn() && request.auth.uid == uid && installShape()
+        && request.resource.data.firstSeen == request.time;
+      allow update: if signedIn() && request.auth.uid == uid && installShape()
+        && request.resource.data.firstSeen == resource.data.firstSeen;
+    }
+
+    // Feedback: the sender can remove what they sent; only the owner reads it all and files it.
+    match /feedback/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'at', 'kind', 'text', 'v', 'build', 'lang', 'done'])
+        && request.resource.data.keys().hasAll(['uid', 'at', 'kind', 'text', 'done'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.kind in ['idea', 'problem', 'praise']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && (!('v' in request.resource.data) || shortString(request.resource.data.v, 16))
+        && (!('build' in request.resource.data) || request.resource.data.build is int)
+        && (!('lang' in request.resource.data) || shortString(request.resource.data.lang, 8))
+        && request.resource.data.done == false;
+      allow read, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'status', 'note'])
+        && request.resource.data.done is bool
+        && (!('status' in request.resource.data) || request.resource.data.status in ['new', 'replied', 'fixed'])
+        && (!('note' in request.resource.data) || shortString(request.resource.data.note, 1000));
+    }
+
+    function noticeShape(n) {
+      return n is map
+        && n.keys().hasOnly(['id', 'title', 'body', 'link'])
+        && n.keys().hasAll(['id', 'title', 'body'])
+        && shortString(n.id, 40) && n.id.size() > 0
+        && shortString(n.title, 80) && n.title.size() > 0
+        && shortString(n.body, 400)
+        && (!('link' in n) || (shortString(n.link, 300) && n.link.matches('https://.+')));
+    }
+
+    // Remote settings. Every install reads this one document (no sign-in needed, nothing is
+    // uploaded); only the owner writes it, and only in this shape.
+    match /config/app {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['minBuild', 'latestBuild', 'notice', 'updated'])
+        && request.resource.data.keys().hasAll(['minBuild', 'latestBuild', 'updated'])
+        && request.resource.data.minBuild is int
+        && request.resource.data.minBuild >= 0
+        && request.resource.data.latestBuild is int
+        && request.resource.data.latestBuild >= request.resource.data.minBuild
+        && request.resource.data.latestBuild < 1000000
+        && request.resource.data.updated == request.time
+        && (!('notice' in request.resource.data) || noticeShape(request.resource.data.notice));
+      allow delete: if false;
+    }
+
+    // Announcements sent from the console. Written only by the sendPush Cloud Function.
+    match /campaigns/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
