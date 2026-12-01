@@ -31,10 +31,10 @@ HOW IT WORKS
 • Daily goal. Choose how many short videos a day feels right; the floating counter and widget turn amber near the goal and red above it.
 
 PRIVATE BY DESIGN
-• Everything is stored on your phone in a local database. There is no account, no sync, no analytics and no ads.
+• Your counts, times and history are stored on your phone in a local database and are never uploaded. There is no account, no sync and no ads.
 • ScrollLess reads only the Instagram and YouTube screens. Other apps are ignored.
 • What you watch is never stored or sent anywhere — each detection keeps only a short hash of the on-screen text.
-• The only data that leaves your device is an anonymous crash report if the app crashes.
+• What can leave your device: an anonymous crash report if the app crashes, and, only if you choose, an anonymous "this install exists" record (app version and language), feedback you send, and a registration for announcements.
 • Delete today's data or everything with one tap.
 
 ABOUT THE ACCESSIBILITY SERVICE
@@ -71,11 +71,10 @@ ScrollLess is not affiliated with Instagram, Meta, YouTube or Google. Instagram 
 ## Release notes (en-US)
 
 ```
-Welcome to ScrollLess 1.2
-• Automatic counting of Instagram Reels and YouTube Shorts
-• Scrolling time tracked separately for Instagram and YouTube
-• Live floating counter over the apps
-• New: small and large home-screen widgets, daily goal, adjustable minimum watch time
-• 7-day and 30-day history
-• 100% on-device: no account, no analytics, no ads
+ScrollLess 1.3
+• New: send feedback from Settings
+• New: optional announcements, off unless you turn them on
+• New: you can choose to share an anonymous install record (app version and language) to help count installs
+• Notices in the app when an update is needed
+• Your counts and history stay on your phone
 ```
