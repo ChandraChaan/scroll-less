@@ -1,11 +1,18 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Small on-device flags (onboarding state, disclosure consent). No analytics.
+/// Small on-device flags (onboarding state, disclosure consent) and the few values the optional
+/// backend remembers (see CloudController).
 abstract class AppPreferences {
   Future<bool> get onboardingDone;
   Future<void> setOnboardingDone(bool value);
   Future<bool> get disclosureAccepted;
   Future<void> setDisclosureAccepted(bool value);
+
+  /// A named value, null when never set.
+  Future<String?> string(String key);
+
+  /// Stores [value] under [key]; null removes it.
+  Future<void> setString(String key, String? value);
 }
 
 class SharedAppPreferences implements AppPreferences {
@@ -25,6 +32,15 @@ class SharedAppPreferences implements AppPreferences {
 
   @override
   Future<void> setDisclosureAccepted(bool value) async => (await _p).setBool(_kDisclosure, value);
+
+  @override
+  Future<String?> string(String key) async => (await _p).getString(key);
+
+  @override
+  Future<void> setString(String key, String? value) async {
+    final p = await _p;
+    value == null ? await p.remove(key) : await p.setString(key, value);
+  }
 }
 
 class InMemoryAppPreferences implements AppPreferences {
@@ -39,4 +55,10 @@ class InMemoryAppPreferences implements AppPreferences {
   Future<bool> get disclosureAccepted async => _disclosure;
   @override
   Future<void> setDisclosureAccepted(bool value) async => _disclosure = value;
+
+  final strings = <String, String>{};
+  @override
+  Future<String?> string(String key) async => strings[key];
+  @override
+  Future<void> setString(String key, String? value) async => value == null ? strings.remove(key) : strings[key] = value;
 }

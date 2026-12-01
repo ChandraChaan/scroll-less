@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_controller.dart';
+import '../app/cloud_controller.dart';
+import '../cloud/cloud_backend.dart';
+import '../cloud/cloud_models.dart';
 import 'accessibility_disclosure.dart';
+import 'admin/admin_screen.dart';
+import 'cloud_cards.dart';
+import 'feedback_screen.dart';
 import 'home_screen.dart' show openSetup;
 import 'privacy_screen.dart';
 import 'setup_screen.dart' show showGoalDialog;
@@ -44,9 +50,15 @@ Future<void> _pickMinWatch(BuildContext context, AppController c) async {
 }
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller, required this.appVersion});
+  const SettingsScreen({super.key, required this.controller, required this.appVersion, this.cloud, this.admin});
   final AppController controller;
   final String appVersion;
+
+  /// The optional backend; without it the screen is what it was before the backend existed.
+  final CloudController? cloud;
+
+  /// The owner console, opened by tapping the version line seven times.
+  final AdminBackend? admin;
 
   Future<void> _confirm(BuildContext context, String title, String body, Future<void> Function() action, {String confirmLabel = 'Continue'}) async {
     final ok = await showDialog<bool>(
@@ -147,6 +159,11 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              if (cloud != null) ...[
+                const SizedBox(height: 24),
+                SectionTitle('Developer'),
+                _CloudSection(cloud: cloud!),
+              ],
               const SizedBox(height: 24),
               SectionTitle('Privacy & about'),
               Card(
@@ -155,16 +172,12 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.lock_outline_rounded),
                       title: const Text('Privacy policy'),
-                      subtitle: const Text('Everything stays on your phone'),
+                      subtitle: const Text('Your counts and history stay on your phone'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyScreen())),
                     ),
                     const Divider(indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: const Icon(Icons.info_outline_rounded),
-                      title: const Text('Version'),
-                      subtitle: Text(appVersion),
-                    ),
+                    _VersionTile(appVersion: appVersion, admin: admin, info: cloud?.info ?? AppInfo(version: appVersion, build: 0)),
                   ],
                 ),
               ),
@@ -174,4 +187,97 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// Feedback, the anonymous install record and announcements: everything that talks to the backend.
+class _CloudSection extends StatelessWidget {
+  const _CloudSection({required this.cloud});
+  final CloudController cloud;
+
+  Future<void> _announcements(BuildContext context, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final now = await cloud.setAnnouncements(on);
+    if (on && !now) {
+      messenger.showSnackBar(const SnackBar(content: Text('Announcements stay off: notifications are not allowed, or there is no connection.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: cloud,
+      builder: (context, _) => Card(
+        child: Column(
+          children: [
+            ListTile(
+              key: const Key('send-feedback'),
+              leading: const Icon(Icons.rate_review_outlined),
+              title: const Text('Send feedback'),
+              subtitle: const Text('An idea, a problem, or what you like'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FeedbackScreen(cloud: cloud))),
+            ),
+            const Divider(indent: 16, endIndent: 16),
+            SwitchListTile(
+              key: const Key('share-stats'),
+              secondary: const Icon(Icons.insights_rounded),
+              title: const Text('Anonymous install statistics'),
+              subtitle: const Text('$installStatsSummary Turning it off deletes what was sent.'),
+              isThreeLine: true,
+              value: cloud.shareStats == true,
+              onChanged: cloud.setShareStats,
+            ),
+            const Divider(indent: 16, endIndent: 16),
+            SwitchListTile(
+              key: const Key('announcements'),
+              secondary: const Icon(Icons.campaign_outlined),
+              title: const Text('Announcements'),
+              subtitle: const Text('A rare notification from the developer, for example when an Instagram or YouTube update needs a new version'),
+              isThreeLine: true,
+              value: cloud.announcements,
+              onChanged: (on) => _announcements(context, on),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The version line. Seven quick taps open the owner console; that it is hidden is a convenience,
+/// not the lock (see AdminScreen).
+class _VersionTile extends StatefulWidget {
+  const _VersionTile({required this.appVersion, required this.admin, required this.info});
+  final String appVersion;
+  final AdminBackend? admin;
+  final AppInfo info;
+
+  @override
+  State<_VersionTile> createState() => _VersionTileState();
+}
+
+class _VersionTileState extends State<_VersionTile> {
+  static const _taps = 7;
+  int _count = 0;
+  DateTime _last = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _tap() {
+    final admin = widget.admin;
+    if (admin == null) return;
+    final now = DateTime.now();
+    _count = now.difference(_last) > const Duration(seconds: 2) ? 1 : _count + 1;
+    _last = now;
+    if (_count < _taps) return;
+    _count = 0;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AdminScreen(backend: admin, info: widget.info)));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        key: const Key('version-tile'),
+        leading: const Icon(Icons.info_outline_rounded),
+        title: const Text('Version'),
+        subtitle: Text(widget.appVersion),
+        onTap: _tap,
+      );
 }

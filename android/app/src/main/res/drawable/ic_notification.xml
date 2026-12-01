@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for announcements: the ScrollLess feed mark (assets/brand/icon_monochrome.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.45" android:pathData="M5.81,2h12.38a1.25,1.25 0 0 1 1.25,1.25v1.96a1.25,1.25 0 0 1 -1.25,1.25h-12.38a1.25,1.25 0 0 1 -1.25,-1.25v-1.96a1.25,1.25 0 0 1 1.25,-1.25z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5.99,7.6h12.02a1.43,1.43 0 0 1 1.43,1.43v5.95a1.43,1.43 0 0 1 -1.43,1.43h-12.02a1.43,1.43 0 0 1 -1.43,-1.43v-5.95a1.43,1.43 0 0 1 1.43,-1.43z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.45" android:pathData="M5.81,17.54h12.38a1.25,1.25 0 0 1 1.25,1.25v1.96a1.25,1.25 0 0 1 -1.25,1.25h-12.38a1.25,1.25 0 0 1 -1.25,-1.25v-1.96a1.25,1.25 0 0 1 1.25,-1.25z" />
+</vector>

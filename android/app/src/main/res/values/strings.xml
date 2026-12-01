@@ -8,4 +8,6 @@
     <string name="widget_large_name">ScrollLess · large</string>
     <string name="widget_small_description">Today\'s count and goal progress. Resize it to show more.</string>
     <string name="widget_large_description">Today\'s count, scrolling time, Instagram and YouTube split, and goal progress.</string>
+    <string name="channel_announcements_name">Announcements</string>
+    <string name="channel_announcements_description">Rare notices from the developer, for example when an update is needed. Off unless you turn it on in ScrollLess settings.</string>
 </resources>
